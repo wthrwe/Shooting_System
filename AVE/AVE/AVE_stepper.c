@@ -730,13 +730,6 @@ int AVE_Stepper_SelfTest(AVE_StepperSelfTest *out)
 		if ((ccmr & cfg->ocpe)    == 0U) { bad |= AVE_STEPPER_CHK_OCPE; }
 		if ((ccmr & cfg->ccs_msk) != 0U) { bad |= AVE_STEPPER_CHK_CCS;  }
 
-		/* CCER 的两条：极性（要 1 = 低有效）、输出使能（要 1）
-		 * 🔴 这里原本写的是「要 0」——**错的**，且与 CubeMX 正面对撞（第二十八次上板才暴露，
-		 *    板上一行 `[TIM]` 报 `bad=10,10`，两轴同一位）。
-		 * 实测依据：SWD 直读 `TIM2 CCER=0x0300` / `TIM5 CCER=0x3000`，两轴 `CCxP` 都是 **1**；
-		 *    而 `Core/Src/tim.c` 里唯一能置这两位的就是 `OCPolarity = TIM_OCPOLARITY_LOW`
-		 *    ⇒「LOW 极性 ⇒ CCxP=1」是**实测定论**，不是照手册抄的。
-		 * 反过来：配成 0 才会让共阳光耦常亮（PWM1 + CCR=0 时引脚恒 LOW ⇒ LED 一直通）。 */
 		if ((ccer & cfg->ccxp) == 0U) { bad |= AVE_STEPPER_CHK_POL; }
 		if ((ccer & cfg->ccxe) == 0U) { bad |= AVE_STEPPER_CHK_CCE; }
 
